@@ -1,0 +1,19 @@
+{
+  "endpoints": [
+    {
+      "name": "Elementary Frontend",
+      "url": "https://e-kai00.github.io/elementary/",
+      "expected_status": 200,
+      "timeout": 10
+    },
+    {
+      "name": "Elementary API",
+      "url": "https://elementary-ma8x.onrender.com/api/health",
+      "expected_status": 200,
+      "timeout": 90,
+      "expected_json": {
+        "status": "ok"
+      }
+    }
+  ]
+}
