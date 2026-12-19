@@ -1,8 +1,13 @@
 import json
+import time
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
+
+
+DEFAULT_RETRIES = 2
+DEFAULT_RETRY_DELAY = 5
 
 
 def load_endpoints():
@@ -38,8 +43,8 @@ def validate_json(response, expected_json, name):
     return True
 
 
-def check_endpoint(endpoint):
-    """Check HTTP status and any expected JSON, then print the result."""
+def check_once(endpoint):
+    """Make one request, validate its response, and print the result."""
     name = endpoint["name"]
     url = endpoint["url"]
     expected_status = endpoint["expected_status"]
@@ -63,13 +68,30 @@ def check_endpoint(endpoint):
             if "expected_json" in endpoint:
                 if not validate_json(response, endpoint["expected_json"], name):
                     return False
-    except (URLError, ValueError, HTTPException) as error:
+    except (URLError, OSError, ValueError, HTTPException) as error:
         # OSError also covers timeouts and connection failures.
         print(f"[FAIL] {name}: {error}")
         return False
 
     print(f"[OK] {name}: HTTP {status}")
     return True
+
+
+def check_endpoint(endpoint):
+    """Retry failed checks and return whether any attempt succeeds."""
+    total_attempts = DEFAULT_RETRIES + 1
+    name = endpoint["name"]
+
+    for attempt in range(1, total_attempts + 1):
+        if check_once(endpoint):
+            return True
+
+        print(f"[FAIL] {name}: attempt {attempt}/{total_attempts} failed")
+        if attempt < total_attempts:
+            time.sleep(DEFAULT_RETRY_DELAY)
+
+    print(f"[FAIL] {name}: all {total_attempts} attempts failed")
+    return False
 
 
 def main():

@@ -10,7 +10,7 @@
       "name": "Elementary API",
       "url": "https://elementary-ma8x.onrender.com/api/health",
       "expected_status": 200,
-      "timeout": 90,
+      "timeout": 70,
       "expected_json": {
         "status": "ok"
       }
